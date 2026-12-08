@@ -12,4 +12,12 @@ $rest = $GLOBALS['__route']['rest'] ?? '';
 
 // TODO: implement your module's endpoints here (see contracts/).
 
+$path = trim((string) $rest, '/');
+$method = strtoupper(http_method());
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+
 send_error(501, 'NOT_IMPLEMENTED', ['module' => 'm1_auth', 'rest' => $rest]);

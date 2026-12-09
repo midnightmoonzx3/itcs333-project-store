@@ -46,7 +46,7 @@ switch (true) {
 
         send_json(200, ['data' => $products]);
 
-    // GET /products/{id}
+    // GET /products/{id}}
     case $method === 'GET' && preg_match('#^/products/(\d+)$#', $rest, $m):
         $stmt = $pdo->prepare(
             'SELECT id, category_id, name, price, stock FROM products WHERE id = ?'

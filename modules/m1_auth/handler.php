@@ -92,9 +92,7 @@ switch ($path) {
 
         if ($password === '') {
             $fields['password'] = 'required';
-        } elseif (strlen($password) < 6) {
-            $fields['password'] = 'must be at least 6 characters';
-        }
+        } 
 
         if ($isAdmin === null) {
             $fields['is_admin'] = 'must be 0 or 1';
@@ -118,6 +116,11 @@ switch ($path) {
             ]);
         }
 
+        if (strlen($password) < 6) {
+            send_error(422, 'VALIDATION', [
+                'fields' => ['password' => 'must be at least 6 characters'],
+            ]);
+        }
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
         if ($passwordHash === false) {

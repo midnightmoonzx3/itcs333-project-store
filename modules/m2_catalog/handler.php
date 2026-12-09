@@ -71,7 +71,7 @@ switch (true) {
             ],
             $rows
         );
-//
+
         send_json(200, ['data' => $categories]);
 
     default:

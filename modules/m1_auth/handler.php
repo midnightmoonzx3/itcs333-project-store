@@ -88,9 +88,7 @@ switch ($path) {
         $fields = [];
         if ($username === '') {
             $fields['username'] = 'required';
-        } elseif (strlen($username) < 3 || strlen($username) > 50) {
-            $fields['username'] = 'must be between 3 and 50 characters';
-        }
+        } 
 
         if ($password === '') {
             $fields['password'] = 'required';
@@ -113,6 +111,13 @@ switch ($path) {
         if ($checkStmt->fetch() !== false) {
             send_error(409, 'USERNAME_TAKEN');
         }
+
+        if (strlen($username) < 3 || strlen($username) > 50) {
+            send_error(422, 'VALIDATION', [
+                'fields' => ['username' => 'must be between 3 and 50 characters'],
+            ]);
+        }
+
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
         if ($passwordHash === false) {

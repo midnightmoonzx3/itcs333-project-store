@@ -71,5 +71,172 @@ function auth_insert_user(PDO $pdo, string $username, string $passwordHash, int 
     ]);
 }
 
+switch ($path) {
+    case 'register':
+        if ($method !== 'POST') {
+            send_error(405, 'METHOD_NOT_ALLOWED');
+        }
 
-send_error(501, 'NOT_IMPLEMENTED', ['module' => 'm1_auth', 'rest' => $rest]);
+        $body = json_body();
+        $rawUsername = $body['username'] ?? '';
+        $username = is_string($rawUsername) ? trim($rawUsername) : '';
+        $password = is_string($body['password'] ?? null) ? $body['password'] : '';
+        $isAdmin = array_key_exists('is_admin', $body)
+            ? auth_normalize_is_admin($body['is_admin'])
+            : 0;
+
+        $fields = [];
+        if ($username === '') {
+            $fields['username'] = 'required';
+        } elseif (strlen($username) < 3 || strlen($username) > 50) {
+            $fields['username'] = 'must be between 3 and 50 characters';
+        }
+
+        if ($password === '') {
+            $fields['password'] = 'required';
+        } elseif (strlen($password) < 6) {
+            $fields['password'] = 'must be at least 6 characters';
+        }
+
+        if ($isAdmin === null) {
+            $fields['is_admin'] = 'must be 0 or 1';
+        }
+
+        if ($fields !== []) {
+            send_error(422, 'VALIDATION', ['fields' => $fields]);
+        }
+
+        $pdo = db();
+
+        $checkStmt = $pdo->prepare('SELECT id FROM users WHERE username = :username LIMIT 1');
+        $checkStmt->execute([':username' => $username]);
+        if ($checkStmt->fetch() !== false) {
+            send_error(409, 'USERNAME_TAKEN');
+        }
+
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        if ($passwordHash === false) {
+            send_error(500, 'PASSWORD_HASH_FAILED');
+        }
+
+        try {
+            $newId = auth_insert_user($pdo, $username, $passwordHash, $isAdmin);
+        } catch (PDOException $e) {
+            $sqlState = (string) $e->getCode();
+            if ($sqlState === '23000' || $sqlState === '23505' || str_contains($e->getMessage(), 'UNIQUE')) {
+                send_error(409, 'USERNAME_TAKEN');
+            }
+            throw $e;
+        }
+
+        send_json(201, [
+            'id' => $newId,
+            'username' => $username,
+            'is_admin' => $isAdmin,
+        ]);
+
+ case 'login':
+        if ($method !== 'POST') {
+            send_error(405, 'METHOD_NOT_ALLOWED');
+        }
+
+        $body = json_body();
+        $username = is_string($body['username'] ?? null) ? trim($body['username']) : '';
+        $password = is_string($body['password'] ?? null) ? $body['password'] : '';
+
+        if ($username === '' || $password === '') {
+            send_error(401, 'INVALID_CREDENTIALS');
+        }
+
+        $pdo = db();
+        $stmt = $pdo->prepare(
+            'SELECT id, username, password_hash, is_admin FROM users WHERE username = :username LIMIT 1'
+        );
+        $stmt->execute([':username' => $username]);
+        $user = $stmt->fetch();
+
+        if (
+            $user === false ||
+            !is_string($user['password_hash'] ?? null) ||
+            !password_verify($password, $user['password_hash'])
+        ) {
+            send_error(401, 'INVALID_CREDENTIALS');
+        }
+
+        session_regenerate_id(true);
+
+        $userId = (int) $user['id'];
+        $userName = (string) $user['username'];
+        $userIsAdmin = (int) ($user['is_admin'] ?? 0);
+
+        $_SESSION['user_id'] = $userId;
+        $_SESSION['username'] = $userName;
+        $_SESSION['is_admin'] = $userIsAdmin;
+        $token = auth_ensure_token();
+
+        send_json(200, [
+            'id' => $userId,
+            'username' => $userName,
+            'is_admin' => $userIsAdmin,
+            'token' => $token,
+        ]);
+    
+ case 'logout':
+        if ($method !== 'POST') {
+            send_error(405, 'METHOD_NOT_ALLOWED');
+        }
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(),
+                '',
+                [
+                    'expires' => time() - 42000,
+                    'path' => $params['path'] ?: '/',
+                    'domain' => $params['domain'] ?: '',
+                    'secure' => (bool) $params['secure'],
+                    'httponly' => (bool) $params['httponly'],
+                    'samesite' => $params['samesite'] ?: 'Lax',
+                ]
+            );
+        }
+
+        session_destroy();
+
+        send_json(200, ['ok' => true]);
+
+ case 'me':
+        if ($method !== 'GET') {
+            send_error(405, 'METHOD_NOT_ALLOWED');
+        }
+
+        $sessionUserId = $_SESSION['user_id'] ?? null;
+        if (!is_int($sessionUserId) && !(is_string($sessionUserId) && ctype_digit($sessionUserId))) {
+            send_error(401, 'AUTH_REQUIRED');
+        }
+
+        $pdo = db();
+        $stmt = $pdo->prepare('SELECT id, username, is_admin FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int) $sessionUserId]);
+        $user = $stmt->fetch();
+
+        if ($user === false) {
+            $_SESSION = [];
+            session_destroy();
+            send_error(401, 'AUTH_REQUIRED');
+        }
+
+        send_json(200, [
+            'id' => (int) $user['id'],
+            'username' => (string) $user['username'],
+            'is_admin' => (int) $user['is_admin'],
+        ]);
+
+ default:
+        send_error(404, 'NOT_FOUND', ['module' => 'm1_auth', 'rest' => $rest]);
+
+
+}

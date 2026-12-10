@@ -17,14 +17,138 @@
 <body>
   <header>
     <h1>Campus Marketplace</h1>
-    <nav id="nav"></nav>
+    <nav id="nav">
+      <a href="#auth-section">Account (M1)</a>
+      <a href="#app">Products / Catalog (M2)</a>
+      <a href="#cart-section">Cart (M3)</a>
+      <a href="#orders-section">Orders (M4)</a>
+      <a href="#admin-section">Admin (M5)</a>
+    </nav>
   </header>
   <main>
     <div id="error-banner" class="error-banner" role="alert"></div>
-    <section id="app">
-      <h2>Products</h2>
+  
+    <section id="auth-section" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Account &amp; Session (M1)</h2>
+      <div>
+        <label for="auth-username">Username</label>
+        <input id="auth-username" name="username" type="text">
+
+        <label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password">
+
+        <label for="auth-is-admin">
+          <input id="auth-is-admin" name="is_admin" type="checkbox">
+          Admin (is_admin=1)
+        </label>
+      </div>
+      <div>
+        <button type="button" id="btn-register">Register</button>
+        <button type="button" id="btn-login">Login</button>
+        <button type="button" id="btn-me">Current User (/me)</button>
+        <button type="button" id="btn-logout">Logout</button>
+      </div>
+      <p id="auth-session-info">Not signed in.</p>
+    </section>
+  
+    <section id="app" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Products</h2>
+      <div>
+        <label for="category-filter">Category</label>
+        <select id="category-filter" name="category_id">
+          <option value="">All Categories</option>
+        </select>
+
+        <label for="product-search">Search</label>
+        <input id="product-search" name="q" type="search">
+
+        <button type="button" id="btn-filter-products">Filter Products</button>
+        <button type="button" id="btn-reset-products">Reset</button>
+      </div>
+
+      <div>
+        <label for="product-lookup-id">Product ID</label>
+        <input id="product-lookup-id" name="product_id" type="number" min="1">
+        <button type="button" id="btn-get-product">Inspect Product</button>
+      </div>
+
       <div id="product-list" class="products"></div>
     </section>
+
+    <section id="cart-section" aria-labelledby="cart-heading">
+      <h2 id="cart-heading">Shopping Cart (M3)</h2>
+      <div>
+        <label for="cart-product-id">Product ID</label>
+        <input id="cart-product-id" name="product_id" type="number" min="1">
+
+        <label for="cart-qty">Qty</label>
+        <input id="cart-qty" name="qty" type="number" min="1" value="1">
+
+        <button type="button" id="btn-add-to-cart">Add to Cart</button>
+        <button type="button" id="btn-refresh-cart">Refresh Cart</button>
+      </div>
+
+      <table id="cart-table">
+        <thead>
+          <tr>
+            <th>Line ID</th>
+            <th>Product ID</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Subtotal</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="cart-items"></tbody>
+      </table>
+      <p id="cart-total">Total: $0.00</p>
+    </section>
+
+        <section id="orders-section" aria-labelledby="orders-heading">
+      <h2 id="orders-heading">Checkout &amp; Orders (M4)</h2>
+      <div>
+        <button type="button" id="btn-checkout">Checkout (Place Order)</button>
+        <button type="button" id="btn-load-orders">Order History</button>
+      </div>
+      <div>
+        <label for="order-lookup-id">Order ID</label>
+        <input id="order-lookup-id" name="order_id" type="number" min="1">
+        <button type="button" id="btn-get-order">View Order Details</button>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+    <section id="admin-section" aria-labelledby="admin-heading">
+      <h2 id="admin-heading">Admin &amp; Sales Reports (M5)</h2>
+
+      <div>
+        <label for="admin-category-id">Category ID</label>
+        <input id="admin-category-id" name="category_id" type="number" min="1">
+
+        <label for="admin-product-name">Name</label>
+        <input id="admin-product-name" name="name" type="text">
+
+        <label for="admin-product-price">Price</label>
+        <input id="admin-product-price" name="price" type="number" step="0.01" min="0">
+
+        <label for="admin-product-stock">Stock</label>
+        <input id="admin-product-stock" name="stock" type="number" min="0">
+
+        <button type="button" id="btn-create-product">Create Product</button>
+      </div>
+
+      <div>
+        <label for="admin-target-product-id">Target Product ID</label>
+        <input id="admin-target-product-id" name="id" type="number" min="1">
+
+        <button type="button" id="btn-update-product">Update Product</button>
+        <button type="button" id="btn-delete-product">Delete Product</button>
+        <button type="button" id="btn-sales-report">Sales Report</button>
+      </div>
+
+      <div id="admin-report-output"></div>
+    </section>
+
   </main>
   <script src="app.js"></script>
 </body>

@@ -3,11 +3,11 @@
 ## Members & module allocation
 | Student ID | Name | Module(s) owned |
 |---|---|---|
-| 20XXXXXX |  | m1_auth |
-| 20XXXXXX |  | m2_catalog |
-| 20XXXXXX |  | m3_cart |
-| 20XXXXXX |  | m4_orders |
-| 20XXXXXX |  | m5_admin |
+| 202203190 | Ghadeer Ali Isa | m1_auth |
+| 202310079 | Alkhansaa Alisa | m2_catalog |
+| 202403607 | Amenah Hasan Muhi | m3_cart |
+| 202305067 | Maram abdulqawi saeed | m4_orders |
+| 202310079 | Alkhansaa Alisa | m5_admin |
 
 ## Weekly contribution log (optional)
 | Week | Student | What I did (module, files, PRs) |

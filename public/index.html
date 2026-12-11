@@ -158,6 +158,50 @@
     </section>
 
   </main>
-  <script src="app.js"></script>
+    <script src="app.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const rows = $('cart-items'), total = $('cart-total');
+    const fail = async res => showBanner((await res.json()).error || 'Request failed');
+    async function refresh() {
+      const res = await apiFetch('/api/cart');
+      if (!res) return;
+      if (res.status === 401) {
+        rows.innerHTML = '<tr><td colspan="6">Sign in above (M1) to use the cart.</td></tr>';
+        total.textContent = 'Total: $0.00'; return;
+      }
+      const b = await res.json();
+      rows.innerHTML = (b.data || []).map(l =>
+        `<tr><td>${l.id}</td><td>${l.product_id}</td>` +
+        `<td><input type="number" min="1" value="${l.qty}" data-qty="${l.id}" style="width:60px"></td>` +
+        `<td>$${Number(l.unit_price).toFixed(2)}</td><td>$${Number(l.subtotal).toFixed(2)}</td>` +
+        `<td><button type="button" data-up="${l.id}">Update</button> ` +
+        `<button type="button" data-del="${l.id}">Remove</button></td></tr>`).join('')
+        || '<tr><td colspan="6">Cart is empty.</td></tr>';
+      total.textContent = 'Total: $' + Number(b.total || 0).toFixed(2);
+    }
+    $('btn-add-to-cart').onclick = async () => {
+      const res = await apiFetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: Number($('cart-product-id').value), qty: Number($('cart-qty').value) }) });
+      res && res.ok ? refresh() : res && fail(res);
+    };
+    $('btn-refresh-cart').onclick = refresh;
+    rows.onclick = async e => {
+      const up = e.target.dataset.up, del = e.target.dataset.del;
+      if (up) {
+        const qty = Number(rows.querySelector('[data-qty="' + up + '"]').value);
+        const res = await apiFetch('/api/cart/' + up, { method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ qty }) });
+        res && res.ok ? refresh() : res && fail(res);
+      }
+      if (del) {
+        const res = await apiFetch('/api/cart/' + del, { method: 'DELETE' });
+        res && res.ok ? refresh() : res && fail(res);
+      }
+    };
+    refresh();
+  })();
+  </script>
 </body>
 </html>
